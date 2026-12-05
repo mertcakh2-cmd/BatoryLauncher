@@ -13,4 +13,15 @@ object NativeBridge {
     external fun initializeEngine(): Boolean
 
     external fun getArchitecture(): String
+
+    external fun selectRenderer(
+        renderer: String,
+        directory: String
+    ): Boolean
+
+    external fun getRendererStatus(): String
+
+    external fun getSelectedRenderer(): String
+
+    external fun unloadRenderer()
 }
