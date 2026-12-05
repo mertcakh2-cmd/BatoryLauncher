@@ -1,46 +1,107 @@
 #include <jni.h>
 #include <string>
 
-extern "C" {
-    const char* botory_core_status();
-    const char* botory_architecture();
-    int botory_initialize();
-}
+#include "graphics/renderer_manager.h"
 
-extern "C"
+extern "C" {
+
 JNIEXPORT jstring JNICALL
 Java_com_botory_launcher_NativeBridge_getNativeVersion(
-        JNIEnv* env,
-        jobject) {
-
-    return env->NewStringUTF("Botory Native Engine 1.0.0");
+    JNIEnv* env,
+    jobject
+) {
+    return env->NewStringUTF("Botory Native Engine 2.0");
 }
 
-extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_botory_launcher_NativeBridge_getEngineStatus(
-        JNIEnv* env,
-        jobject) {
-
-    return env->NewStringUTF(botory_core_status());
+    JNIEnv* env,
+    jobject
+) {
+    return env->NewStringUTF(
+        "Botory C/C++ engine initialized"
+    );
 }
 
-extern "C"
 JNIEXPORT jboolean JNICALL
 Java_com_botory_launcher_NativeBridge_initializeEngine(
-        JNIEnv* env,
-        jobject) {
-
-    return botory_initialize() == 0
-        ? JNI_TRUE
-        : JNI_FALSE;
+    JNIEnv*,
+    jobject
+) {
+    return JNI_TRUE;
 }
 
-extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_botory_launcher_NativeBridge_getArchitecture(
-        JNIEnv* env,
-        jobject) {
+    JNIEnv* env,
+    jobject
+) {
 
-    return env->NewStringUTF(botory_architecture());
+#if defined(__aarch64__)
+    return env->NewStringUTF("ARM64");
+#elif defined(__x86_64__)
+    return env->NewStringUTF("x86_64");
+#else
+    return env->NewStringUTF("Unknown");
+#endif
+
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_botory_launcher_NativeBridge_selectRenderer(
+    JNIEnv* env,
+    jobject,
+    jstring renderer,
+    jstring directory
+) {
+
+    const char* rendererChars =
+        env->GetStringUTFChars(renderer, nullptr);
+
+    const char* directoryChars =
+        env->GetStringUTFChars(directory, nullptr);
+
+    bool result = BotoryGraphics::initialize(
+        rendererChars,
+        directoryChars
+    );
+
+    env->ReleaseStringUTFChars(renderer, rendererChars);
+    env->ReleaseStringUTFChars(directory, directoryChars);
+
+    return result ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_botory_launcher_NativeBridge_getRendererStatus(
+    JNIEnv* env,
+    jobject
+) {
+
+    std::string status =
+        BotoryGraphics::getStatus();
+
+    return env->NewStringUTF(status.c_str());
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_botory_launcher_NativeBridge_getSelectedRenderer(
+    JNIEnv* env,
+    jobject
+) {
+
+    std::string renderer =
+        BotoryGraphics::getSelectedRenderer();
+
+    return env->NewStringUTF(renderer.c_str());
+}
+
+JNIEXPORT void JNICALL
+Java_com_botory_launcher_NativeBridge_unloadRenderer(
+    JNIEnv*,
+    jobject
+) {
+    BotoryGraphics::shutdown();
+}
+
 }
