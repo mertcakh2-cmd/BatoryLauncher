@@ -8,11 +8,8 @@ add_library(
 
     native-lib.cpp
     launcher_core.c
-)
 
-find_library(
-    log-lib
-    log
+    graphics/renderer_manager.cpp
 )
 
 target_compile_features(
@@ -21,7 +18,13 @@ target_compile_features(
     cxx_std_17
 )
 
+find_library(
+    log-lib
+    log
+)
+
 target_link_libraries(
     botory
     ${log-lib}
+    dl
 )
